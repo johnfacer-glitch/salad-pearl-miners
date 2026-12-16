@@ -7,7 +7,7 @@
 
 ARG BASE_IMAGE=mirror.gcr.io/library/python:3.11-slim
 
-FROM --platform=linux/amd64 ${BASE_IMAGE} AS builder
+FROM ${BASE_IMAGE} AS builder
 
 ARG WILDRIG_URL="https://github.com/andru-kun/wildrig-ng/releases/download/1.0.11/wildrig-ng-linux-1.0.11.tar.gz"
 ARG ONEZEROMINER_URL="https://github.com/OneZeroMiner/onezerominer/releases/download/v1.8.7/onezerominer-linux-1.8.7.tar.gz"
@@ -60,7 +60,7 @@ for bin_name, url in miners:\n\
         raise last_err\n\
 """)'
 
-FROM --platform=linux/amd64 ${BASE_IMAGE}
+FROM ${BASE_IMAGE}
 
 LABEL org.opencontainers.image.source="https://github.com/johnfacer-glitch/salad-pearl-miners" \
       org.opencontainers.image.description="Pre-baked public miner binaries (wildrig-ng 1.0.11, onezerominer 1.8.7, opminer 1.0.5, SRBMiner-Multi 3.9.5, xmrig 6.27.0) on python:3.11-slim" \

@@ -34,6 +34,8 @@ jobs:
         run: |
           DOCKER_BUILDKIT=1 docker build \
             --platform linux/amd64 \
+            --provenance=false \
+            --sbom=false \
             --progress=plain \
             -t "${IMAGE_REPO}:${{ steps.meta.outputs.tag }}" \
             -t "${IMAGE_REPO}:latest" \
@@ -62,23 +64,19 @@ jobs:
               ldd "/opt/miners/$b" 2>&1 || true
             done
 
-            echo "--- Binary smoke tests (--version / --help, 5s timeout each) ---"
+            echo "--- Binary smoke tests ---"
             echo ">>> wildrig-ng --version"
-            timeout -k 2 5 /opt/miners/wildrig-ng --version </dev/null 2>&1 | head -n 15 || true
+            timeout -k 2 10 /opt/miners/wildrig-ng --version </dev/null >/tmp/t.out 2>&1; echo "rc=$?"; head -n 15 /tmp/t.out
+            echo ">>> onezerominer -h"
+            timeout -k 2 20 /opt/miners/onezerominer -h </dev/null >/tmp/t.out 2>&1; echo "rc=$?"; head -n 20 /tmp/t.out
             echo ">>> onezerominer --version"
-            timeout -k 2 5 /opt/miners/onezerominer --version </dev/null 2>&1 | head -n 15 || true
-            echo ">>> onezerominer --help (head)"
-            timeout -k 2 5 /opt/miners/onezerominer --help </dev/null 2>&1 | head -n 10 || true
+            timeout -k 2 20 /opt/miners/onezerominer --version </dev/null >/tmp/t.out 2>&1; echo "rc=$?"; head -n 20 /tmp/t.out
             echo ">>> opminer --version"
-            timeout -k 2 5 /opt/miners/opminer --version </dev/null 2>&1 | head -n 15 || true
-            echo ">>> opminer --help (head)"
-            timeout -k 2 5 /opt/miners/opminer --help </dev/null 2>&1 | head -n 10 || true
-            echo ">>> SRBMiner-MULTI --version"
-            timeout -k 2 5 /opt/miners/SRBMiner-MULTI --version </dev/null 2>&1 | head -n 15 || true
-            echo ">>> SRBMiner-MULTI --help (head)"
-            timeout -k 2 5 /opt/miners/SRBMiner-MULTI --help </dev/null 2>&1 | head -n 10 || true
+            timeout -k 2 10 /opt/miners/opminer --version </dev/null >/tmp/t.out 2>&1; echo "rc=$?"; head -n 15 /tmp/t.out
+            echo ">>> SRBMiner-MULTI --help"
+            timeout -k 2 10 /opt/miners/SRBMiner-MULTI --help </dev/null >/tmp/t.out 2>&1; echo "rc=$?"; head -n 15 /tmp/t.out
             echo ">>> xmrig --version"
-            timeout -k 2 5 /opt/miners/xmrig --version </dev/null 2>&1 | head -n 15 || true
+            timeout -k 2 10 /opt/miners/xmrig --version </dev/null >/tmp/t.out 2>&1; echo "rc=$?"; head -n 15 /tmp/t.out
           '
 
       - name: Log in to GHCR
@@ -101,7 +99,7 @@ jobs:
             "https://ghcr.io/v2/johnfacer-glitch/salad-pearl-miners/manifests/${{ steps.meta.outputs.tag }}")"
           echo "ANON_MANIFEST_HTTP=${HTTP_CODE}"
           if [ "${HTTP_CODE}" = "200" ]; then
-            python3 -c 'import json; m=json.load(open("/tmp/manifest.json")); print("mediaType:", m.get("mediaType")); ls=m.get("layers",[]); [print("  layer[%d]: %s bytes (%.2f MB) %s" % (i, format(l.get("size",0), ","), l.get("size",0)/1048576, l.get("mediaType"))) for i,l in enumerate(ls)]; t=sum(int(l.get("size",0)) for l in ls); print("TOTAL_COMPRESSED_BYTES=%d (%.2f MB)" % (t, t/1048576))'
+            python3 -c 'import json; m=json.load(open("/tmp/manifest.json")); print("mediaType:", m.get("mediaType")); ls=m.get("layers",[]); [print("  layer[%d]: %s bytes (%.2f MB) %s" % (i, format(l.get("size",0), ","), l.get("size",0)/1048576, l.get("mediaType"))) for i,l in enumerate(ls)]; t=sum(int(l.get("size",0)) for l in ls); print("TOTAL_COMPRESSED_BYTES=%d (%.2f MiB)" % (t, t/1048576))'
           else
             cat /tmp/manifest.json
             echo ""
