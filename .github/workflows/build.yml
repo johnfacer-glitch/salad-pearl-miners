@@ -62,23 +62,23 @@ jobs:
               ldd "/opt/miners/$b" 2>&1 || true
             done
 
-            echo "--- Binary smoke tests (--version / --help) ---"
+            echo "--- Binary smoke tests (--version / --help, 5s timeout each) ---"
             echo ">>> wildrig-ng --version"
-            /opt/miners/wildrig-ng --version 2>&1 | head -n 15 || true
+            timeout -k 2 5 /opt/miners/wildrig-ng --version </dev/null 2>&1 | head -n 15 || true
             echo ">>> onezerominer --version"
-            /opt/miners/onezerominer --version 2>&1 | head -n 15 || true
+            timeout -k 2 5 /opt/miners/onezerominer --version </dev/null 2>&1 | head -n 15 || true
             echo ">>> onezerominer --help (head)"
-            /opt/miners/onezerominer --help 2>&1 | head -n 10 || true
+            timeout -k 2 5 /opt/miners/onezerominer --help </dev/null 2>&1 | head -n 10 || true
             echo ">>> opminer --version"
-            /opt/miners/opminer --version 2>&1 | head -n 15 || true
+            timeout -k 2 5 /opt/miners/opminer --version </dev/null 2>&1 | head -n 15 || true
             echo ">>> opminer --help (head)"
-            /opt/miners/opminer --help 2>&1 | head -n 10 || true
+            timeout -k 2 5 /opt/miners/opminer --help </dev/null 2>&1 | head -n 10 || true
             echo ">>> SRBMiner-MULTI --version"
-            /opt/miners/SRBMiner-MULTI --version 2>&1 | head -n 15 || true
+            timeout -k 2 5 /opt/miners/SRBMiner-MULTI --version </dev/null 2>&1 | head -n 15 || true
             echo ">>> SRBMiner-MULTI --help (head)"
-            /opt/miners/SRBMiner-MULTI --help 2>&1 | head -n 10 || true
+            timeout -k 2 5 /opt/miners/SRBMiner-MULTI --help </dev/null 2>&1 | head -n 10 || true
             echo ">>> xmrig --version"
-            /opt/miners/xmrig --version 2>&1 | head -n 15 || true
+            timeout -k 2 5 /opt/miners/xmrig --version </dev/null 2>&1 | head -n 15 || true
           '
 
       - name: Log in to GHCR
